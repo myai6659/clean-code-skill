@@ -1,0 +1,11 @@
+{
+  "name": "clean-code-skill",
+  "owner": { "name": "Sina Fathpour" },
+  "plugins": [
+    {
+      "name": "clean-code",
+      "source": "./",
+      "description": "Keep a codebase clean for AI agents: separation of concerns, facades, YAML config, strict typing and linting, docstrings, no dead code."
+    }
+  ]
+}

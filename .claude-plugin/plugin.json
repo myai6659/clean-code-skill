@@ -1,0 +1,8 @@
+{
+  "name": "clean-code",
+  "description": "Keep a codebase clean for AI agents: separation of concerns, facades, YAML config, strict typing and linting, docstrings, no dead code.",
+  "version": "1.1.0",
+  "author": { "name": "Sina Fathpour" },
+  "license": "MIT",
+  "keywords": ["clean-code", "dead-code", "docstrings", "refactoring", "agents"]
+}
