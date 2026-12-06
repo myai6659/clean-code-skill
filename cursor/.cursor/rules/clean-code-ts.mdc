@@ -1,0 +1,36 @@
+---
+description: Clean-code details for JavaScript, TypeScript and React (functions over classes, JSON/.env config, JSDoc and @ts-check).
+globs: "**/*.ts, **/*.tsx, **/*.js, **/*.jsx, **/*.mjs, **/*.cjs"
+alwaysApply: false
+---
+
+# Clean code — JavaScript, TypeScript, React
+
+These details attach when a matching file is in context. They refine the always-on `clean-code` rule; they do not replace it.
+
+## Functions first
+
+- Prefer functions and ES modules. React components and hooks stay as functions.
+- Use a class only when an object holds state over time or needs constructor-style dependency injection (for example a testable API client). Do not wrap a stateless helper in a class.
+- A facade for a big feature can be `payments/index.ts` that exports typed functions or one class. Callers import only from that entry.
+
+## Config
+
+- Tunables may live in JSON, YAML, or `.env` — do not force YAML, and do not add a YAML parser to a project that has no dependencies.
+- Load and validate once at startup (zod if the project already uses it; otherwise a small typed parser or asserts). Fail fast on missing or invalid values.
+- Secrets stay in the environment, never in committed JSON/YAML. Commit `.env.example` with empty or placeholder values only.
+- `VITE_*` and `NEXT_PUBLIC_*` values are shipped to the browser; they are not secrets.
+
+## Typing without TypeScript
+
+In plain JavaScript:
+
+- Put `// @ts-check` at the top of the file and type the public API with JSDoc (`@param`, `@returns`, `@typedef`).
+- Run `node --check` on edited files for syntax. If TypeScript is already a pinned devDependency, also run `tsc --checkJs --noEmit` (or the project's check command).
+- Do not add TypeScript, zod, or knip just to satisfy this rule on a no-dependency app.
+
+## Tools
+
+- Prefer the project's existing `tsc`, ESLint, Biome or Prettier. Pin versions in `package.json` and the lockfile.
+- Never run unpinned `npx <tool>` or `npx <tool>@latest`. If you add a tool, add it as a pinned devDependency first.
+- TypeScript: `strict: true`. No `any` except at a boundary, with a comment, then convert. JSDoc on exported functions only; skip obvious private helpers.
