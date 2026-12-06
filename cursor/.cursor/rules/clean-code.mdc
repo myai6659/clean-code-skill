@@ -1,0 +1,26 @@
+---
+description: "Core clean-code rules for agents. Always on: keep changes layered, typed, configured, and free of dead code."
+alwaysApply: true
+---
+
+# Clean code for agents
+
+An agent starts every session from zero and copies the patterns it sees. Follow these rules in every change. If the project already has conventions, keep them and apply these rules inside them; never reorganise a whole codebase in one change.
+
+1. **Separation of concerns.** One module or function, one job. Layers: `entry (API, CLI, UI) -> service (business logic) -> repository/client (data, APIs) -> model`. No business logic in handlers or UI, no queries or HTTP outside repositories/clients. Pure logic stays apart from I/O. Shared helpers live in one place; import them, never copy.
+
+2. **A facade in front of every big service.** Payments, auth, search, a vendor API and other large subsystems expose one entry (a module or class). Callers use only that surface; methods are named after use cases and take/return plain typed objects. Add the facade first, move callers, then refactor behind it. Small apps do not need a facade for every folder.
+
+3. **Nothing hard-coded.** Tunable values (limits, URLs, flags, copy) live in config: YAML, JSON, or `.env`, loaded once and validated against a schema at startup. Secrets never go in committed config or code; reference them as environment variables. Real constants (math, protocol, enums) stay named constants in code.
+
+4. **Strict typing.** Type signatures and returns. Use the strictest mode available. No `any` except at a boundary, with a comment, then convert immediately. Validate untyped input at the edge. In JavaScript without TypeScript: `// @ts-check`, JSDoc types, and `node --check`.
+
+5. **Functions and classes.** In JavaScript and React, prefer functions and modules; use a class only when it holds state or needs dependency injection. In Python and similar, small single-purpose classes with constructor injection are fine. Composition over inheritance. Keep framework entry points thin.
+
+6. **Strict lint, format, and types.** The repo has a linter, formatter and type checker, plus one command (`npm run check`, `make check`) that runs them with zero warnings. Pin tool versions in the project (lockfile or exact dependency). Do not run unpinned `npx`, `uvx`, or `@latest` — that is a supply-chain risk. Every lint ignore has a reason beside it. Run the check before you say a change is done.
+
+7. **Comments and docs on the public API.** Comments explain why, never what the next line does. Document exported/public modules, classes and functions (TSDoc, JSDoc, Google-style Python). Skip obvious private helpers. A wrong comment is worse than none; update docs in the same change. Deprecated code says so on the symbol itself.
+
+8. **No dead or commented-out code.** Delete unused code and commented-out blocks; git keeps history. Keep old public APIs only with a deprecation note (since when, what replaces it, when it goes). **Before editing, prove the code is still used** (callers, routes, dynamic imports). Never update dead code; tell the user it looks dead instead.
+
+When a change is done: put it in the right layer, move new tunables into validated config, update public docs, remove what you made obsolete, and run the project's check. For a full audit or cleanup, use the `clean-code` skill in `.cursor/skills/clean-code/`.

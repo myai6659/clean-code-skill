@@ -1,0 +1,32 @@
+---
+description: Clean-code details for Python (typed classes, validated config, public Google-style docstrings, pinned tools).
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Clean code — Python
+
+These details attach when a Python file is in context. They refine the always-on `clean-code` rule; they do not replace it.
+
+## Classes and layers
+
+- Group logic into small single-purpose classes (services, repositories, clients). Collaborators come in through the constructor so tests can pass fakes.
+- Free functions are fine for entry points, framework hooks, and short stateless helpers; keep them thin.
+- A big package exports one facade (class or module) from `__init__.py`; internals stay private (`_gateway.py`).
+
+## Config
+
+- Tunables may live in YAML, JSON, TOML, or `.env`. YAML is a good default in Python, not a requirement.
+- Load once, expand `${ENV}` / environment secrets, and validate with pydantic (or a similar typed schema) at startup. Missing or wrong values must fail then, not mid-request.
+- Secrets never go in committed config files. Only the config loader reads the environment.
+
+## Docs and types
+
+- Google-style docstrings (`Args:`, `Returns:`, `Raises:`) on the public API only (exported modules, classes, and functions). Skip obvious private helpers.
+- `mypy --strict` or pyright strict. Dataclasses or pydantic models for data; no bare `dict` as a model; no `Any` escape hatch except at a boundary, with a reason.
+
+## Tools
+
+- Prefer the project's existing ruff, mypy/pyright and pytest. Pin versions in `pyproject.toml`, `requirements.txt`, or the lockfile.
+- Never run unpinned `uvx` or `@latest`. If you add a tool, pin it first, then run it.
+- One command should run lint, format-check and types (`make check`, `ruff check . && ruff format --check . && mypy src`). Every `noqa` / `type: ignore` names the rule and has a short reason beside it.
